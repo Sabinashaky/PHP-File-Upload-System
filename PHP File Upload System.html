@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PHP File Upload</title>
+</head>
+<body>
+
+<h2>Upload a File</h2>
+
+<form method="post" enctype="multipart/form-data">
+    Select File: <input type="file" name="file" required><br><br>
+    <input type="submit" name="upload" value="Upload">
+</form>
+
+<?php
+if(isset($_POST['upload'])) {
+
+    $file_name = $_FILES['file']['name'];
+    $file_tmp = $_FILES['file']['tmp_name'];
+    $upload_dir = "uploads/";
+
+    // Create folder if not exists
+    if(!is_dir($upload_dir)) {
+        mkdir($upload_dir);
+    }
+
+    $target_file = $upload_dir . basename($file_name);
+
+    // Allow only certain file types
+    $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
+    $allowed = array("jpg", "jpeg", "png", "pdf");
+
+    if(in_array($file_type, $allowed)) {
+        if(move_uploaded_file($file_tmp, $target_file)) {
+            echo "<h3>File uploaded successfully!</h3>";
+        } else {
+            echo "<h3>Error uploading file.</h3>";
+        }
+    } else {
+        echo "<h3>Only JPG, JPEG, PNG, and PDF files are allowed.</h3>";
+    }
+}
+?>
+
+</body>
+</html>
